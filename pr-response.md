@@ -12,8 +12,8 @@
 **How I verified:** Ran `pytest tests/ -v` and all 4 existing tests still passed, confirming the added duplicate check doesn't affect the collection feature's behavior. (Comment 3 only calls for a nonexistent-film test for the watchlist service, so a dedicated duplicate-detection test for `add_to_watchlist()` is out of scope here.)
 
 ## Comment 3 — Missing test
-**What I did:**
-**How I verified:**
+**What I did:** Created `tests/test_watchlist.py`, modeled directly on `test_add_to_collection_nonexistent_film_raises` in `tests/test_collection.py`. I reused the same `app` fixture (isolated Flask app with an in-memory SQLite DB, tearing down with `db.session.remove()` / `db.drop_all()`) and the same `sample_user` fixture (creates a `User` and returns its id). I imported `add_to_watchlist` from `services.watchlist_service` and `FilmNotFoundError` from `services.collection_service` — mirroring how `routes/watchlist/watchlist.py` imports `FilmNotFoundError` from the collection service rather than re-exporting it from the watchlist service. The new test, `test_add_to_watchlist_nonexistent_film_raises`, follows the same function-call structure (`add_to_watchlist(user_id=sample_user, film_id=fake_film_id)` inside `pytest.raises(FilmNotFoundError)`) and the same docstring/assertion style as its collection counterpart. One deliberate adaptation: the collection test's `fake_film_id` is a UUID string because `main`'s `Film.id` is a UUID column; on this pre-refactor `feature/watchlist` branch `Film.id` is still an integer, so I used a nonexistent integer (`999999`) to match this branch's actual schema. The test stays scoped to nonexistent-film behavior only, per the comment.
+**How I verified:** Ran the focused test with `pytest tests/test_watchlist.py -v` (1 passed), then the full suite with `pytest tests/ -v` (5 passed — the 4 pre-existing collection tests plus the new watchlist test).
 
 ## Comment 4 — Default visibility
 **My position:**
